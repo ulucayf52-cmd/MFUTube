@@ -1,0 +1,1905 @@
+name: MFUtube APK
+
+# Depoya yalnızca bu dosya yüklenir: .github/workflows/build.yml
+# Arayüz (MFUtube v1.4 HTML) bu dosyanın içinde gömülüdür, ayrıca HTML yüklemeye gerek yok.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths: ['.github/workflows/build.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Arayüz dosyasını yaz (HTML bu dosyanın içinde)
+        run: |
+          cat > MFUtube_v1_4.html <<'MFU_HTML_EOF'
+          <!DOCTYPE html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+          <meta name="theme-color" content="#08080a">
+          <title>MFU Tube v1.4</title>
+          <style>
+          :root{--bg:#09090b;--card:#141416;--card2:#1a1a1d;--line:#2a2a2e;--red:#e8262a;--red2:#ff3b3b;--tx:#fff;--mut:#a3a3ab;--green:#2fc46b;--pur:#b45bd6}
+          *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+          html,body{height:100%;background:#000;color:var(--tx);font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+          button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+          svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+          .app{position:relative;max-width:430px;height:100%;margin:0 auto;background:radial-gradient(120% 40% at 50% 0,#1a0a0c 0,var(--bg) 60%);display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+          .scr{flex:1;overflow-y:auto;padding:14px 16px 24px;scrollbar-width:none}
+          .scr::-webkit-scrollbar{display:none}
+          .v{display:none}.v.on{display:block}
+          /* header */
+          .hd{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+          .logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#3a0c0f,#c01c20 70%,#e8262a);border:1px solid #5b1a1d;display:grid;place-items:center;box-shadow:0 0 18px #e8262a44}
+          .brand{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+          .brand i{width:1px;height:38px;background:var(--line)}
+          .brand b{display:block;font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1}
+          .brand b span{color:var(--red2)}
+          .brand small{display:block;font-size:13px;color:var(--mut);margin-top:4px;white-space:nowrap}
+          .ib{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:#121214;display:grid;place-items:center;position:relative}
+          .ib em{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--red2);border:2px solid #121214;box-sizing:content-box}
+          /* hero */
+          .hero{position:relative;border-radius:22px;border:1px solid #3a1519;background:radial-gradient(90% 120% at 85% 60%,#8e1519 0,#3b0b0e 45%,#16090a 100%);padding:22px 18px;min-height:150px;overflow:hidden;margin-bottom:14px}
+          .hero h2{font-size:25px;line-height:1.15;font-weight:800;max-width:230px;letter-spacing:-.3px}
+          .chips{display:flex;gap:8px;margin-top:14px;position:relative;z-index:2}
+          .chip{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff26;font-size:13.5px}
+          .chip svg.i{width:18px;height:18px}
+          .hero svg.art{position:absolute;right:-6px;top:18px;width:46%;height:auto}
+          /* link card */
+          .card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+          .lk{padding:18px 14px 14px;margin-bottom:12px}
+          .lk h3{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin:0 0 14px 4px}
+          .inp{display:flex;align-items:center;height:52px;border-radius:26px;border:1px solid #3a3a40;background:#1c1c20;padding:0 8px 0 16px;margin-bottom:12px}
+          .inp input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font-size:16px}
+          .inp input::placeholder{color:#8d8d96}
+          .inp button{color:var(--mut);padding:6px}
+          .cta{width:100%;height:52px;border-radius:26px;background:linear-gradient(180deg,#ff3a3a,#d71f23);display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;font-weight:700;box-shadow:0 6px 20px #e8262a40}
+          .cta:active{transform:scale(.98)}
+          /* mode cards */
+          .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+          .mode{display:flex;align-items:center;gap:10px;padding:14px 10px;text-align:left}
+          .mi{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;flex:none}
+          .mi.r{background:linear-gradient(145deg,#4a0e12,#8d1519);color:#ff5a5a}
+          .mi.p{background:linear-gradient(145deg,#3a1647,#5e2478);color:#e08cff}
+          .mode div{flex:1;min-width:0}
+          .mode b{display:block;font-size:17px;font-weight:700}
+          .mode small{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.25}
+          .mode>svg.i{width:20px;height:20px;color:var(--mut)}
+          /* recent */
+          .sec{display:flex;align-items:center;gap:10px;margin:0 4px 10px}
+          .sec h3{flex:1;font-size:21px;font-weight:700}
+          .sec a{color:var(--red2);font-size:16px;font-weight:600;display:flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer}
+          .sec a svg.i{width:20px;height:20px}
+          .list{padding:0 14px}
+          .it{display:flex;align-items:center;gap:14px;padding:12px 0}
+          .it+.it{border-top:1px solid var(--line)}
+          .th{position:relative;width:100px;height:62px;border-radius:12px;overflow:hidden;flex:none}
+          .th.a{background:linear-gradient(180deg,#f6a33a 0,#d9602f 45%,#5a2a2a 100%)}
+          .th.b{background:linear-gradient(135deg,#a3202a,#e0454d)}
+          .th .pl{position:absolute;left:9px;top:11px;width:0;height:0;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;filter:drop-shadow(0 1px 3px #0008)}
+          .th .du{position:absolute;right:5px;bottom:4px;background:#000b;border-radius:6px;padding:1px 6px;font-size:12px}
+          .th svg.w{position:absolute;inset:0;width:100%;height:100%}
+          .th svg.n{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+          .inf{flex:1;min-width:0}
+          .inf b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .inf small{display:block;font-size:14px;color:var(--mut);margin-top:5px}
+          .ok{color:var(--green)}.ok svg.i{width:30px;height:30px}
+          .km{padding:6px;color:#ddd}
+          /* nav */
+          .nav{margin:0 0 calc(6px + env(safe-area-inset-bottom,0px));display:flex;border:1px solid var(--line);background:#101012;border-radius:28px;padding:10px 4px 8px}
+          .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;color:#d8d8dc;position:relative;padding-bottom:6px}
+          .nav button svg.i{width:30px;height:30px}
+          .nav button.on{color:var(--red2);font-weight:700}
+          .nav button.on::after{content:"";position:absolute;bottom:-8px;left:12%;right:12%;height:4px;border-radius:4px;background:var(--red2)}
+          /* other tabs */
+          .ph{padding:22px 18px;margin-bottom:12px}
+          .ph h3{font-size:20px;margin-bottom:8px}.ph p{color:var(--mut);font-size:14.5px;line-height:1.5}
+          .sites{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+          .sites button{padding:13px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:600}
+          .toast{position:absolute;left:16px;right:16px;bottom:110px;background:#232327;border:1px solid #3a3a40;border-radius:16px;padding:14px 16px;font-size:14.5px;line-height:1.4;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}
+          .toast.on{opacity:1;transform:none}
+          .toast.err{border-color:#7a2226}
+          @media (min-width:431px){.app{border-left:1px solid #1d1d20;border-right:1px solid #1d1d20}}
+          @media (max-width:360px){.brand b{font-size:23px}.hero h2{font-size:22px}.nav button{font-size:13px}}
+          @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+          button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+          .lk{margin-bottom:20px}.toast{z-index:30}
+          .scr.web{padding:0;overflow:hidden}.scr.web .hd{display:none}
+          #v-web.on{display:flex;flex-direction:column;height:100%}
+          .tb{display:flex;gap:6px;padding:12px 10px 6px;align-items:center}
+          .tb .ib{width:38px;height:38px;border-radius:12px;flex:none}.tb .ib svg.i{width:20px;height:20px}.tb .ib:disabled{opacity:.35}
+          .addr{flex:1;display:flex;height:40px;border-radius:20px;background:#1c1c20;border:1px solid #3a3a40;padding:0 12px;min-width:0}
+          .addr input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font-size:15px}
+          .tabs{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none}
+          .tab{display:flex;align-items:center;gap:6px;max-width:150px;padding:6px 10px;border-radius:10px;background:#18181b;border:1px solid var(--line);font-size:13px;white-space:nowrap;flex:none;cursor:pointer}
+          .tab.on{border-color:var(--red);background:#2a1214}.tab span{overflow:hidden;text-overflow:ellipsis}.tab b{display:flex}
+          .pg{flex:1;position:relative;background:#0c0c0e;overflow:auto;min-height:0}
+          .pg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+          .start{padding:18px 14px}
+          .wn{display:none;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;color:var(--mut);background:#141416;border-top:1px solid var(--line)}
+          .fab{position:absolute;right:14px;bottom:14px;z-index:5;display:none;align-items:center;gap:8px;padding:13px 18px;border-radius:28px;background:linear-gradient(180deg,#ff3a3a,#d71f23);font-weight:700;box-shadow:0 6px 20px #000a}.fab.on{display:flex}
+          .eng{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+          .pill{padding:7px 12px;border-radius:16px;border:1px solid var(--line);background:#18181b;font-size:13.5px}.pill.on{background:var(--red);border-color:var(--red)}
+          .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+          .site{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+          .site b{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:20px;border:1px solid #ffffff22}
+          .ul{list-style:none}.ul li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}.ul li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .sheet{position:absolute;inset:0;z-index:20;display:none;background:#000a;align-items:flex-end}.sheet.on{display:flex}
+          .sh{width:100%;max-height:85%;overflow:auto;background:#161618;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+          .sh h4{font-size:19px;margin-bottom:4px}.sh p{color:var(--mut);font-size:13.5px;margin-bottom:14px;word-break:break-all}
+          .seg{display:flex;gap:8px;margin-bottom:14px}.seg button{flex:1;padding:11px;border-radius:14px;border:1px solid var(--line);background:#1c1c20;font-weight:600}.seg button.on{background:var(--red);border-color:var(--red)}
+          .qs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+          .pbar{height:5px;border-radius:3px;background:#2a2a2e;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--red2)}
+          .row{display:flex;align-items:center;gap:12px;padding:14px 4px;border-top:1px solid var(--line)}.row:first-child{border:0}.row div{flex:1}.row small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+          button.row{width:100%;text-align:left;font-size:16px}
+          .sw{width:50px;height:30px;border-radius:15px;background:#3a3a40;position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--green)}.sw.on::after{left:23px}
+          select{background:#1c1c20;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+          .sm{padding:7px;color:#ddd}.empty{padding:26px 8px;text-align:center;color:var(--mut);font-size:14.5px}
+          .fl{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}.fl .pill{flex:none}
+
+          /* ===== v1.2 animasyonlar ===== */
+          button{transition:transform .12s}button:active:not(:disabled){transform:scale(.95)}
+          .app:not(.go) .scr,.app:not(.go) .nav{opacity:0}
+          .app.go .scr,.app.go .nav{transition:opacity .4s}
+          .app.go .nav{animation:navup .6s cubic-bezier(.2,1.1,.3,1) both}
+          .app.go .hd{animation:drop .6s cubic-bezier(.2,1,.3,1) both}
+          .app.first #v-home>*{animation:rise .65s cubic-bezier(.2,.9,.25,1) both}
+          .app.first #v-home>:nth-child(1){animation-delay:.1s}.app.first #v-home>:nth-child(2){animation-delay:.2s}.app.first #v-home>:nth-child(3){animation-delay:.3s}.app.first #v-home>:nth-child(4){animation-delay:.4s}
+          .v.on.fromR{animation:inR .38s cubic-bezier(.2,.9,.25,1)}.v.on.fromL{animation:inL .38s cubic-bezier(.2,.9,.25,1)}
+          .nav{position:relative}.nav button.on::after{display:none}
+          .ind{position:absolute;left:4px;bottom:7px;width:calc((100% - 8px)/4);pointer-events:none;transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+          .ind::after{content:"";display:block;margin:0 auto;width:62%;height:4px;border-radius:4px;background:var(--red2);box-shadow:0 0 12px var(--red2)}
+          .nav button.on svg{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}.nav button.bump svg{animation:bump .5s}
+          .bd{position:absolute;top:-4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--red2);color:#fff;font:700 11px/18px sans-serif;font-style:normal;text-align:center;padding:0 4px;display:none}.bd.on{display:block;animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+          .hero svg.art{animation:fl 4.5s ease-in-out infinite}.pc{transform-box:fill-box;transform-origin:center;animation:pc 2s ease-in-out infinite}.ar{animation:arr 1.2s ease-in-out infinite}
+          .hero::after{content:"";position:absolute;top:-20%;left:-40%;width:30%;height:140%;background:linear-gradient(100deg,transparent,#ffffff22,transparent);transform:skewX(-20deg);animation:hs 6s 2s infinite;pointer-events:none}
+          .cta{position:relative;overflow:hidden}.cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:sheen 4s 1.5s infinite}
+          .cta.busy{pointer-events:none}.spin{width:22px;height:22px;border-radius:50%;border:3px solid #fff5;border-top-color:#fff;animation:spn .7s linear infinite}
+          .inp.flash{animation:flash .7s}.ib em{animation:dotp 1.6s infinite}.ib.ring svg{transform-origin:50% 15%;animation:ring2 .9s}
+          .sheet{display:flex;opacity:0;pointer-events:none;transition:opacity .28s}.sheet.on{opacity:1;pointer-events:auto}
+          .sh{transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.25,1.05)}.sheet.on .sh{transform:none}
+          .pill:active{transform:scale(.9)}.toast{transition:.4s cubic-bezier(.2,1.4,.4,1)}
+          .it.fresh{animation:rowin .55s cubic-bezier(.2,1.2,.3,1)}.it.fxrow{animation:glow 1.4s}
+          .pbar i{position:relative;overflow:hidden;transition:width .5s linear;background:linear-gradient(90deg,#e8262a,#ff9a3a)}
+          .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#fff7,transparent);animation:shim 1.1s infinite}
+          .ok{position:relative}.ok.pop svg{animation:okp .6s cubic-bezier(.2,1.8,.4,1)}
+          .ok s{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;border-radius:50%;background:var(--green);animation:burst .8s ease-out forwards}.ok s:nth-child(even){background:#ffd27a}
+          .fly{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--red2);box-shadow:0 0 16px var(--red2);z-index:40;pointer-events:none}
+          .lb{height:3px;margin:0 10px;border-radius:2px;overflow:hidden;opacity:0}.lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#ff9a3a)}
+          .lb.go{opacity:1}.lb.go i{animation:ld 1.8s cubic-bezier(.1,.6,.2,1) forwards}.lb.done{opacity:1;animation:lfade .5s .25s forwards}.lb.done i{width:100%}
+          .fab.on{animation:fabin .5s cubic-bezier(.2,1.6,.4,1),fabp 2s 1s infinite}
+          .start .site{animation:rise .45s cubic-bezier(.2,1.2,.3,1) both}.start .site:nth-child(2){animation-delay:.05s}.start .site:nth-child(3){animation-delay:.1s}.start .site:nth-child(4){animation-delay:.15s}.start .site:nth-child(n+5){animation-delay:.2s}
+          .tab{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+          #splash{position:absolute;inset:0;z-index:50;background:radial-gradient(90% 60% at 50% 38%,#4a0d11 0,#16080a 55%,#050506 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .55s,transform .55s,visibility .55s}
+          #splash.out{opacity:0;transform:scale(1.08);visibility:hidden}
+          .sp-in{position:relative;display:flex;flex-direction:column;align-items:center;z-index:1}
+          .rings{position:absolute;top:52px;left:50%;width:0;height:0}.rings i{position:absolute;left:-90px;top:-90px;width:180px;height:180px;border-radius:50%;border:2px solid #ff3b3b;opacity:0;animation:rng 2.4s ease-out infinite}.rings i:nth-child(2){animation-delay:.8s}.rings i:nth-child(3){animation-delay:1.6s}
+          .sp-logo{width:104px;height:104px;border-radius:30px;background:linear-gradient(145deg,#3a0c0f,#c01c20 70%,#e8262a);border:1px solid #7a2226;display:grid;place-items:center;animation:logoin .9s cubic-bezier(.2,1.5,.4,1) both,logoglow 2.4s 1s ease-in-out infinite}
+          .sp-logo .m{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .8s .25s ease-out forwards}.sp-logo .tri{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:tri .5s .9s cubic-bezier(.2,1.8,.4,1) forwards}
+          .sp-t{margin-top:26px;font-size:40px;font-weight:800;letter-spacing:-1px;display:flex}
+          .sp-t span{display:inline-block;opacity:0;transform:translateY(24px) scale(.8);animation:lt .5s calc(.55s + var(--i)*.07s) cubic-bezier(.2,1.4,.4,1) forwards}.sp-t .r{color:var(--red2)}
+          .sp-s,.sp-bar,.sp-p,.sp-h,.skip{opacity:0;animation:fadeup .5s forwards}
+          .sp-s{margin-top:8px;color:var(--mut);animation-delay:1.3s}
+          .sp-bar{margin-top:34px;width:210px;height:6px;border-radius:3px;background:#ffffff1c;overflow:hidden;animation-delay:1.1s}.sp-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#e8262a,#ff9a3a)}
+          #splash.fin .sp-bar i{background:var(--green)}
+          .sp-p{margin-top:10px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;animation-delay:1.1s}
+          .sp-h{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom,0px));font-size:12.5px;color:#777;animation-delay:1.2s}
+          .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2;display:flex;align-items:center;gap:2px;padding:8px 14px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff26;font-size:14px;font-weight:600;animation-delay:.5s}
+          .pt{position:absolute;bottom:-12px;border-radius:50%;background:#ff3b3b;opacity:0;animation:up linear infinite}
+          @keyframes rng{0%{transform:scale(.5);opacity:.6}100%{transform:scale(2.3);opacity:0}}
+          @keyframes logoin{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+          @keyframes logoglow{0%,100%{box-shadow:0 0 40px #e8262a88}50%{box-shadow:0 0 85px #e8262add}}
+          @keyframes tri{to{transform:scale(1)}}@keyframes draw{to{stroke-dashoffset:0}}@keyframes lt{to{opacity:1;transform:none}}
+          @keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+          @keyframes up{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-110vh);opacity:0}}
+          @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+          @keyframes drop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+          @keyframes navup{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:none}}
+          @keyframes inR{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes inL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+          @keyframes fl{50%{transform:translateY(-7px) rotate(1.5deg)}}@keyframes pc{50%{transform:scale(1.09)}}@keyframes arr{50%{transform:translateY(3px)}}
+          @keyframes hs{0%{left:-40%}35%,100%{left:130%}}@keyframes sheen{0%{left:-60%}30%,100%{left:140%}}
+          @keyframes spn{to{transform:rotate(360deg)}}@keyframes flash{0%{box-shadow:0 0 0 0 #ff3b3b99}100%{box-shadow:0 0 0 14px #ff3b3b00}}
+          @keyframes dotp{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+          @keyframes ring2{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+          @keyframes rowin{from{opacity:0;transform:translateY(-16px) scale(.95)}to{opacity:1;transform:none}}
+          @keyframes glow{0%{background:#2fc46b40}100%{background:transparent}}
+          @keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+          @keyframes okp{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
+          @keyframes burst{to{transform:rotate(var(--a)) translateY(-28px) scale(.3);opacity:0}}
+          @keyframes pop{0%{transform:scale(.6) translateY(4px)}100%{transform:none}}@keyframes bump{40%{transform:scale(1.4) translateY(-5px)}}
+          @keyframes ld{0%{width:0}60%{width:70%}100%{width:90%}}@keyframes lfade{to{opacity:0}}
+          @keyframes fabin{from{transform:scale(.3) translateY(30px);opacity:0}}
+          @keyframes fabp{0%,100%{box-shadow:0 6px 20px #000a,0 0 0 0 #ff3b3b88}50%{box-shadow:0 6px 20px #000a,0 0 0 12px #ff3b3b00}}
+          @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+          .nat .fab,.nat #fr{display:none!important}.wn .pill.on{background:var(--red);border-color:var(--red)}#wd{font-weight:700;padding:9px 16px}
+          .tim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pv{width:100%;height:150px;object-fit:cover;border-radius:16px;margin-bottom:12px;animation:rise .4s both}
+          .it[data-a]{cursor:pointer}
+          .ml{max-height:260px;overflow:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:14px}.mi2{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px}.mi2+.mi2{border-top:1px solid var(--line)}.mi2 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi2 small{color:var(--mut)}.mi2 input{accent-color:var(--red);width:18px;height:18px}
+          .cbar{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:25;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:18px;background:#232327;border:1px solid #3a3a40;box-shadow:0 10px 30px #000a;transform:translateY(-140%);opacity:0;pointer-events:none;transition:.45s cubic-bezier(.2,1.3,.4,1);font-size:14px}.cbar.on{transform:none;opacity:1;pointer-events:auto}
+          </style>
+          </head>
+          <body>
+          <svg width="0" height="0" style="position:absolute"><defs>
+          <symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+          <symbol id="gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+          <symbol id="vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
+          <symbol id="mus" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+          <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+          <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+          <symbol id="clip" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h4"/></symbol>
+          <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M5 20h14"/></symbol>
+          <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+          <symbol id="hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+          <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></symbol>
+          <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.500 0 18M12 3c-3.500 3.500-3.500 14.500 0 18"/></symbol>
+          <symbol id="chk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.500"/></symbol>
+          <symbol id="back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+          <symbol id="reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800L20 8"/><path d="M20 3v5h-5"/></symbol>
+          <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+          <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+          <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+          <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+          <symbol id="kb" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="19" r="1.600" fill="currentColor"/></symbol>
+          <symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.800 5.800 6.200.9-4.500 4.400 1 6.200-5.500-3-5.500 3 1-6.200L3 9.700l6.200-.9z"/></symbol>
+          <symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+          <symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+          <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+          </defs></svg>
+
+          <div class="app">
+          <div id="splash" aria-label="Açılış">
+            <button class="skip" id="skip">Geç <svg class="i" style="width:18px;height:18px"><use href="#chev"/></svg></button>
+            <div class="sp-in">
+              <div class="rings"><i></i><i></i><i></i></div>
+              <div class="sp-logo"><svg width="64" height="64" viewBox="0 0 40 40"><path class="m" pathLength="100" d="M5 30L12 9l8 14 8-14 7 21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="tri" d="M17 22l11 6-11 6z" fill="#ff2d2d"/></svg></div>
+              <h1 class="sp-t" id="spt"></h1>
+              <p class="sp-s">Video ve Müzik İndirici</p>
+              <div class="sp-bar"><i id="spf"></i></div>
+              <div class="sp-p" id="spp">0%</div>
+            </div>
+            <div class="sp-h">Geçmek için ekrana dokun</div>
+          </div>
+          <main class="scr">
+          <header class="hd">
+            <div class="brand">
+              <div class="logo"><svg width="36" height="36" viewBox="0 0 40 40"><path d="M5 30L12 9l8 14 8-14 7 21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22l11 6-11 6z" fill="#ff2d2d"/></svg></div>
+              <i></i>
+              <div><b>MFU <span>Tube</span></b><small>Video ve Müzik İndirici</small></div>
+            </div>
+            <button class="ib" id="bBell" aria-label="Bildirimler"><svg class="i"><use href="#bell"/></svg><em></em></button>
+            <button class="ib" id="bSet" aria-label="Ayarlar"><svg class="i"><use href="#gear"/></svg></button>
+          </header>
+
+          <!-- ANA SAYFA -->
+          <section class="v on" id="v-home">
+            <div class="hero">
+              <h2>Video ve Müzikleri Kolayca İndir</h2>
+              <div class="chips">
+                <span class="chip"><svg class="i"><use href="#vid"/></svg>Video</span>
+                <span class="chip"><svg class="i"><use href="#mus"/></svg>Müzik</span>
+                <span class="chip"><svg class="i"><use href="#bolt"/></svg>Hızlı</span>
+              </div>
+              <svg class="art" viewBox="0 0 200 170" aria-hidden="true">
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#8e1519"/></linearGradient>
+                <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a4a"/><stop offset="1" stop-color="#c01c20"/></linearGradient></defs>
+                <g transform="rotate(-12 100 85)">
+                  <rect x="22" y="58" width="150" height="86" rx="12" fill="url(#g1)" stroke="#ffb0b0" stroke-opacity=".5"/>
+                  <rect x="22" y="30" width="150" height="26" rx="8" fill="#2a0c0e" stroke="#ffb0b0" stroke-opacity=".4"/>
+                  <path d="M40 30l14 26M72 30l14 26M104 30l14 26M136 30l14 26" stroke="#e8262a" stroke-width="9"/>
+                  <path d="M78 80l42 24-42 24z" fill="#fff"/>
+                </g>
+                <circle class="pc" cx="152" cy="136" r="27" fill="url(#g2)" stroke="#ff8a8a" stroke-width="2"/>
+                <path class="ar" d="M152 124v22M142 137l10 10 10-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <div class="card lk">
+              <h3><svg class="i" style="width:30px;height:30px"><use href="#link"/></svg>Bağlantıyı Yapıştır</h3>
+              <div class="inp">
+                <input id="url" type="url" inputmode="url" placeholder="Video veya müzik bağlantısını buraya ekle..." autocomplete="off" aria-label="Bağlantı">
+                <button id="paste" aria-label="Panodan yapıştır"><svg class="i" style="width:28px;height:28px"><use href="#clip"/></svg></button>
+              </div>
+              <button class="cta" id="go"><svg class="i" style="width:26px;height:26px"><use href="#dl"/></svg>Bağlantıyı Analiz Et</button>
+            </div>
+
+            <div class="sec"><svg class="i" style="width:30px;height:30px"><use href="#hist"/></svg><h3>Son İndirmeler</h3><a data-go="dl">Tümünü Gör <svg class="i"><use href="#chev"/></svg></a></div>
+            <div class="card list" id="recent"></div>
+          </section>
+
+          <!-- İNDİRMELER -->
+          <section class="v" id="v-dl">
+            <div class="sec"><h3>İndirmeler</h3><a data-a="cd">Tamamlananları temizle</a></div>
+            <div class="fl" id="fl"><button class="pill" data-f="all">Tümü</button><button class="pill" data-f="v">Video</button><button class="pill" data-f="a">Müzik</button><button class="pill" data-f="on">Devam eden</button></div>
+            <div class="card list" id="all"></div>
+          </section>
+
+          <!-- TARAYICI -->
+          <section class="v" id="v-web">
+            <div class="tb">
+              <button class="ib" id="wb" aria-label="Geri"><svg class="i"><use href="#back"/></svg></button>
+              <button class="ib" id="wf" aria-label="İleri"><svg class="i"><use href="#chev"/></svg></button>
+              <button class="ib" id="wl" aria-label="Yenile"><svg class="i"><use href="#reload"/></svg></button>
+              <form class="addr" id="af"><input id="ad" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Ara veya adres yaz" aria-label="Adres çubuğu"></form>
+              <button class="ib" id="wm" aria-label="Menü"><svg class="i"><use href="#kb"/></svg></button>
+            </div>
+            <div class="tabs" id="tabs"></div>
+            <div class="lb" id="lb"><i></i></div>
+            <div class="pg">
+              <div id="start" class="start"></div>
+              <iframe id="fr" title="Sayfa" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+              <button class="fab" id="fab"><svg class="i"><use href="#dl"/></svg>Videoyu İndir</button>
+            </div>
+            <div class="wn" id="wn"><span style="flex:1">Bazı siteler güvenlik nedeniyle bu HTML dosyasında gömülü açılmaz. Android sürümünde hepsi açılır.</span><button class="pill" id="wx">Dışarıda aç</button></div>
+          </section>
+
+          <!-- AYARLAR -->
+          <section class="v" id="v-set"></section>
+          </main>
+
+          <div class="cbar" id="cbar"><span id="cbt" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button class="pill on" id="cby">İndir</button><button class="sm" id="cbx" aria-label="Kapat"><svg class="i"><use href="#x"/></svg></button></div>
+          <div class="toast" id="toast" role="status"></div>
+          <div class="sheet" id="sheet"><div class="sh"></div></div>
+
+          <nav class="nav" aria-label="Ana menü"><i class="ind" id="ind"></i>
+            <button class="on" data-tab="home"><svg class="i"><use href="#home"/></svg>Ana Sayfa</button>
+            <button data-tab="dl"><svg class="i"><use href="#dl"/></svg>İndirmeler<em class="bd" id="bd"></em></button>
+            <button data-tab="web"><svg class="i"><use href="#globe"/></svg>Tarayıcı</button>
+            <button data-tab="set"><svg class="i"><use href="#gear"/></svg>Ayarlar</button>
+          </nav>
+          </div>
+
+          <script>
+          const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+          const LS=k=>{try{return JSON.parse(localStorage.getItem('mfu11_'+k))}catch(e){return null}};
+          const SV=(k,v)=>{try{localStorage.setItem('mfu11_'+k,JSON.stringify(v))}catch(e){}};
+          const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          const ic=(n,s=24)=>`<svg class="i" style="width:${s}px;height:${s}px"><use href="#${n}"/></svg>`;
+          const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+          const hn=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+          const idOf=u=>{try{const x=new URL(u);return(x.searchParams.get('v')||x.pathname.split('/').filter(Boolean).pop()||x.hostname).slice(0,24)}catch(e){return 'bağlantı'}};
+          const mbT=m=>(m<10?m.toFixed(1):String(Math.round(m))).replace('.',',')+' MB';
+          const VQ=['2160p','1440p','1080p','720p','480p','360p'],AQ=['320 kbps','192 kbps','128 kbps'];
+          const ENG={ddg:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],bing:['Bing','https://www.bing.com/search?q='],yt:['YouTube','https://www.youtube.com/results?search_query=']};
+          const QS=[['YouTube','https://m.youtube.com','#e62117','▶'],['TikTok','https://www.tiktok.com','#1c1c1f','♪'],['Instagram','https://www.instagram.com','#c13584','◎'],['Vimeo','https://vimeo.com','#1ab7ea','V'],['X','https://x.com','#000','X'],['Facebook','https://m.facebook.com','#1877f2','f'],['SoundCloud','https://soundcloud.com','#ff5500','☁'],['Dailymotion','https://www.dailymotion.com','#0066dc','d']];
+          const SD=[['YouTube',/youtube\.com\/(watch\?|shorts\/|live\/)|youtu\.be\//i],['TikTok',/tiktok\.com\/(@[^/]+\/video\/|t\/|v\/)|vm\.tiktok\.com\//i],['Instagram',/instagram\.com\/(reels?|p|tv)\//i],['Vimeo',/vimeo\.com\/\d+/i],['Facebook',/facebook\.com\/(watch|reel|[^/]+\/videos)|fb\.watch\//i],['X',/(x|twitter)\.com\/[^/]+\/status\//i],['SoundCloud',/soundcloud\.com\/[^/]+\/[^/?]+/i],['Dailymotion',/dailymotion\.com\/video\//i],['Twitch',/clips\.twitch\.tv\/|twitch\.tv\/\w+\/clip\//i]];
+          const det=u=>{const m=u&&SD.find(x=>x[1].test(u));return m?m[0]:null};
+          let S=Object.assign({fmt:'v',vq:'1080p',aq:'320 kbps',par:2,eng:'ddg',nt:1,ck:1,cb:1},LS('s')||{});
+          let D=LS('d')||[{id:1,t:'Doğa Belgeseli.mp4',ty:'v',q:'1080p',mb:248,st:'done',p:100,dur:'12:36'},{id:2,t:'Müzik – Rüveyda.mp3',ty:'a',q:'MP3',mb:8.4,st:'done',p:100}];
+          let H=LS('h')||[],B=LS('b')||[],N=LS('n')||[{t:'MFU Tube\'a hoş geldin. Bir bağlantı yapıştır veya Tarayıcı\'dan video aç.',ts:Date.now()}],UN=LS('u');if(UN==null)UN=1;
+          const NB=window.androidBridge?((window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.MFU)||(window.Capacitor&&window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('MFU'))||null):null;
+          let TID=0;const nt=()=>({h:[],i:-1,id:'t'+(++TID)});
+          let flt='all',T=[nt()],ci=0,tm,pend=null,spEnd=false,sig='',fresh=new Set(),fx=new Set();
+          const sv=()=>{SV('s',S);SV('d',D);SV('h',H);SV('b',B);SV('n',N);SV('u',UN)};
+          const cu=()=>{const t=T[ci];return t.i>=0?t.h[t.i]:''};
+          function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),2800)}
+          const ntf=t=>{if(S.nt){N.unshift({t,ts:Date.now()});N=N.slice(0,30);UN=1;toast(t);const bl=$('#bBell');bl.classList.remove('ring');void bl.offsetWidth;bl.classList.add('ring')}};
+          const cp=t=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Bağlantı kopyalandı.'),()=>toast('Kopyalanamadı.',1));
+          function sheet(h){nbHide();$('#sheet .sh').innerHTML=h;$('#sheet').classList.add('on')}
+          const shut=()=>{$('#sheet').classList.remove('on');setTimeout(nbSync,320)};
+          $('#sheet').onclick=e=>{if(e.target.id==='sheet')shut()};
+
+          /* listeler */
+          const thV=i=>`<div class="th a"><svg class="w" viewBox="0 0 100 62" preserveAspectRatio="none"><circle cx="62" cy="30" r="9" fill="#ffd27a" opacity=".9"/><path d="M0 62V44l22-14 18 16 20-20 40 26v10z" fill="#3a1a1c" opacity=".75"/></svg>${i.th?`<img class="tim" src="${esc(i.th)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<i class="pl"></i>${i.dur?`<span class="du">${i.dur}</span>`:''}</div>`;
+          const thM='<div class="th b"><svg class="w" viewBox="0 0 100 62" preserveAspectRatio="none"><path d="M12 25v12M18 20v22M24 26v10M30 16v30M70 16v30M76 26v10M82 20v22M88 25v12" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/></svg><svg class="n" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>';
+          const thMi=i=>i.th?thM.replace('<svg class="w"',`<img class="tim" src="${esc(i.th)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><svg class="w"`):thM;
+          const sm=i=>i.st==='done'?(i.ty==='v'?i.q:'MP3')+' • '+mbT(i.mb):(i.st==='pause'?'Duraklatıldı':i.st==='queue'?'Sırada':'İndiriliyor')+' • %'+Math.floor(i.p)+' • '+mbT(i.mb);
+          const row=i=>{const a=i.st!=='done',f=fresh.has(i.id),x=fx.has(i.id);return `<div class="it${f?' fresh':''}${x?' fxrow':''}" data-id="${i.id}"${a?'':' data-a="mn"'}>${i.ty==='v'?thV(i):thMi(i)}<div class="inf"><b>${esc(i.t)}</b><small>${sm(i)}</small>${a?`<div class="pbar"><i style="width:${i.p}%"></i></div>`:''}</div>${a?`<button class="sm" data-a="tg" data-id="${i.id}" aria-label="Duraklat veya sürdür">${ic(i.st==='pause'?'play':'pause')}</button><button class="sm" data-a="rm" data-id="${i.id}" aria-label="İptal et">${ic('x')}</button>`:`<span class="ok${x?' pop':''}">${ic('chk',30)}${x?[0,1,2,3,4,5,6,7].map(k=>`<s style="--a:${k*45}deg"></s>`).join(''):''}</span><button class="km" data-a="mn" data-id="${i.id}" aria-label="Seçenekler">${ic('kb')}</button>`}</div>`};
+          function rd(){
+           const g=D.filter(i=>i.st==='dl'||i.st==='queue').length,bd=$('#bd');bd.textContent=g;bd.classList.toggle('on',g>0);
+           $('#bBell em').style.display=UN?'':'none';
+           const k=flt+'|'+D.map(i=>i.id+i.st).join();
+           if(k===sig){D.forEach(i=>{if(i.st==='done')return;$$(`.it[data-id="${i.id}"]`).forEach(r=>{r.querySelector('small').textContent=sm(i);const p=r.querySelector('.pbar i');if(p)p.style.width=i.p+'%'})});return}
+           sig=k;
+           $('#recent').innerHTML=D.length?D.slice(0,2).map(row).join(''):'<div class="empty">Henüz indirme yok. Bir bağlantı yapıştır.</div>';
+           const L=D.filter(i=>flt==='all'||(flt==='on'?i.st!=='done':i.ty===flt));
+           $('#all').innerHTML=L.length?L.map(row).join(''):'<div class="empty">Bu filtrede indirme yok.</div>';
+           $$('#fl .pill').forEach(p=>p.classList.toggle('on',p.dataset.f===flt));
+           fresh.clear();fx.clear()}
+          $('#fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;rd()}};
+
+          /* indirme */
+          function addDl(url,site,ty,q,mt,quiet){mt=mt||{};
+           const k={'2160p':600,'1440p':350,'1080p':180,'720p':90,'480p':50,'360p':30,'320 kbps':9,'192 kbps':6,'128 kbps':4}[q]||50;
+           const id=Date.now();fresh.add(id);D.unshift({id,t:(mt.title?mt.title.slice(0,80):(site||hn(url))+' – '+idOf(url))+(ty==='v'?'.mp4':'.mp3'),ty,q,mb:k*(.6+Math.random()*.8),st:NB?'queue':(D.filter(i=>i.st==='dl').length<S.par?'dl':'queue'),p:0,url,dur:mt.dur,th:mt.th,nat:!!NB});
+           if(NB)startNat(D[0]);$('#url').value='';rd();sv();if(!quiet)toast('İndirme başladı.')}
+          function openDl(url){
+           const site=det(url),q={v:S.vq,a:S.aq};let m=S.fmt;
+           const draw=()=>{$('#qs').innerHTML=(m==='v'?VQ:AQ).map(x=>`<button class="pill${x===q[m]?' on':''}" data-q="${x}">${x}</button>`).join('');$$('#sg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))};
+           sheet(`<h4>${site?site+' bağlantısı algılandı':'Bağlantı analiz edildi'}</h4><p>${esc(url)}</p><div class="seg" id="sg"><button data-m="v">Video (MP4)</button><button data-m="a">Müzik (MP3)</button></div><div class="qs" id="qs"></div>${NB&&PL.test(url)?'<button class="pill" id="plb" style="margin-bottom:14px">Oynatma listesini aç</button>':''}<button class="cta" id="dgo">${ic('dl',24)}İndir</button>`);
+           draw();let mt={};
+           if(NB)NB.info({url}).then(r=>{mt={title:r.title,th:r.thumbnail,dur:r.duration?Math.floor(r.duration/60)+':'+String(r.duration%60).padStart(2,'0'):''};const h=$('#sheet .sh h4');if(h&&r.title)h.textContent=r.title;if(h&&r.thumbnail)h.insertAdjacentHTML('beforebegin','<img class="pv" alt="" referrerpolicy="no-referrer" onerror="this.remove()" src="'+esc(r.thumbnail)+'">')}).catch(()=>{});
+           $('#sg').onclick=e=>{const b=e.target.closest('button');if(b){m=b.dataset.m;draw()}};
+           $('#qs').onclick=e=>{const b=e.target.closest('button');if(b){q[m]=b.dataset.q;draw()}};
+           const pb=$('#plb');if(pb)pb.onclick=()=>{pb.textContent='Liste okunuyor…';pb.disabled=true;NB.playlist({url}).then(r=>{if(!r.entries||!r.entries.length)throw 0;multi(r.title||'Oynatma listesi',r.entries.map(x=>({u:x.u,t:x.t,th:x.th,d:x.d?Math.floor(x.d/60)+':'+String(x.d%60).padStart(2,'0'):''})))}).catch(()=>{toast('Liste okunamadı. Tek video olarak indirebilirsin.',1);pb.remove()})};
+           $('#dgo').onclick=()=>{const r=$('#dgo').getBoundingClientRect();shut();addDl(url,site,m,q[m],mt);fly(r)}}
+          setInterval(()=>{let ch=0,run=D.filter(i=>i.st==='dl').length;
+           D.slice().reverse().forEach(i=>{if(i.st==='queue'&&!i.nat&&run<S.par){i.st='dl';run++;ch=1}});
+           D.forEach(i=>{if(i.st==='dl'&&!i.nat){ch=1;i.p=Math.min(100,i.p+2+Math.random()*5);if(i.p>=100){i.st='done';fx.add(i.id);ntf('"'+i.t+'" indirildi.')}}});
+           if(ch){rd();sv()}},500);
+
+          /* ana sayfa */
+          $('#paste').onclick=async()=>{try{$('#url').value=(NB?(await NB.clipboard()).text:await navigator.clipboard.readText()).trim();$('#url').focus();const ip=$('.inp');ip.classList.remove('flash');void ip.offsetWidth;ip.classList.add('flash')}catch(e){toast('Panoya erişilemedi. Bağlantıyı elle yapıştır.',1)}};
+          $('#go').onclick=()=>{const v=$('#url').value.trim();if(!v)return toast('Önce bir bağlantı yapıştır.',1);
+           const ms=[...new Set(v.split(/(?=https?:\/\/)/).map(x=>x.trim()).filter(x=>/^https?:\/\/\S+$/.test(x)))];if(ms.length>1)return multi('Birden fazla bağlantı',ms.map(u=>({u,t:(det(u)||hn(u))+' – '+idOf(u)})));
+           try{const u=new URL(v);if(!/^https?:$/.test(u.protocol))throw 0;busy(u.href)}catch(e){toast('Geçerli bir bağlantı değil. http:// veya https:// ile başlamalı.',1)}};
+          $('#url').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+          $('#bBell').onclick=()=>{UN=0;sv();rd();sheet('<h4>Bildirimler</h4>'+(N.length?N.map(n=>`<div class="row"><div>${esc(n.t)}<small>${hm(n.ts)}</small></div></div>`).join('')+'<button class="row" data-a="cn" style="color:var(--red2)">Tümünü temizle</button>':'<div class="empty">Yeni bildirim yok.</div>'))};
+
+          /* tarayıcı */
+          function stp(){const li=(u,i)=>`<li data-u="${esc(u)}">${ic(i,18)}<span>${esc(u)}</span></li>`;
+           $('#start').innerHTML=`<h4 style="font-size:19px">Ara veya adres yaz</h4><div class="eng">${Object.entries(ENG).map(([k,v])=>`<button class="pill${S.eng===k?' on':''}" data-e="${k}">${v[0]}</button>`).join('')}</div><div class="grid4">${QS.map(x=>`<button class="site" data-u="${x[1]}"><b style="background:${x[2]}">${x[3]}</b>${x[0]}</button>`).join('')}</div>`
+           +(B.length?`<h4 style="margin-bottom:4px">Favoriler</h4><ul class="ul">${B.map(x=>li(x.u,'star')).join('')}</ul>`:'')
+           +(H.length?`<h4 style="margin:16px 0 4px">Geçmiş</h4><ul class="ul">${H.slice(0,8).map(x=>li(x.u,'hist')).join('')}</ul>`:'')}
+          function rw(){const t=T[ci],u=cu(),fr=$('#fr');
+           $('#tabs').innerHTML=T.map((x,k)=>`<div class="tab${k===ci?' on':''}" data-t="${k}"><span>${esc(x.i>=0?hn(x.h[x.i]):'Yeni sekme')}</span>${T.length>1?`<b data-x="${k}" aria-label="Sekmeyi kapat">${ic('x',14)}</b>`:''}</div>`).join('')+`<button class="tab" id="nt" aria-label="Yeni sekme">${ic('plus',16)}</button>`;
+           $('#ad').value=u;$('#wb').disabled=t.i<0;$('#wf').disabled=NB?!t.cf:t.i>=t.h.length-1;$('#wl').disabled=!u;
+           $('#start').style.display=u?'none':'block';fr.style.display=u?'block':'none';$('#wn').style.display=u?'flex':'none';$('#fab').classList.toggle('on',!!det(u));
+           if(NB){if(!u)stp();nbq();const w=$('#wd');if(w){const sd=det(u);w.textContent=sd?'Videoyu İndir':'Bu sayfayı analiz et';w.classList.toggle('on',!!sd);$('#wt').textContent=sd?sd+' videosu algılandı':'İndirilebilir video bulunca buradan indir'}return}
+           if(u){if(fr.dataset.u!==u){fr.dataset.u=u;fr.src=u;lbar()}}else{fr.dataset.u='';fr.removeAttribute('src');stp()}}
+          function nav(u){const t=T[ci];if(NB){t.h=[u];t.i=0;t.load=u}else{t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i++}if(!H[0]||H[0].u!==u)H.unshift({u,ts:Date.now()});H=H.slice(0,50);rw();sv();if(det(u))toast('Video algılandı. "Videoyu İndir" düğmesine bas.')}
+          function bgo(q){q=q.trim();if(!q)return;nav(/^https?:\/\/\S+$/i.test(q)?q:/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)?'https://'+q:ENG[S.eng][1]+encodeURIComponent(q))}
+          $('#af').onsubmit=e=>{e.preventDefault();bgo($('#ad').value);$('#ad').blur()};
+          $('#ad').onfocus=e=>e.target.select();
+          $('#wb').onclick=()=>{const t=T[ci];if(NB){if(t.cb)NB.browserBack({id:t.id});else{NB.browserClose({id:t.id});t.h=[];t.i=-1;t.cb=t.cf=false;rw()}}else{t.i--;rw()}};$('#wf').onclick=()=>{const t=T[ci];if(NB){if(t.cf)NB.browserFwd({id:t.id})}else{t.i++;rw()}};
+          $('#wl').onclick=()=>{if(NB)return NB.browserReload({id:T[ci].id});const f=$('#fr');if(f.dataset.u)f.src=f.dataset.u};
+          $('#fab').onclick=()=>openDl(cu());
+          $('#wx').onclick=()=>{const u=cu();if(u)window.open(u,'_blank','noopener')};
+          $('#start').onclick=e=>{const g=e.target.closest('[data-u]'),n=e.target.closest('[data-e]');if(n){S.eng=n.dataset.e;sv();stp()}else if(g)nav(g.dataset.u)};
+          $('#tabs').onclick=e=>{const x=e.target.closest('[data-x]'),t=e.target.closest('[data-t]');
+           if(x){const k=+x.dataset.x;if(NB)NB.browserClose({id:T[k].id});T.splice(k,1);if(ci>=T.length)ci=T.length-1;else if(k<ci)ci--}
+           else if(e.target.closest('#nt')){T.push(nt());ci=T.length-1}
+           else if(t)ci=+t.dataset.t;
+           rw()};
+          $('#wm').onclick=()=>{const u=cu(),fav=B.some(x=>x.u===u);sheet(`<h4>Tarayıcı menüsü</h4><p>${esc(u||'Yeni sekme')}</p>`+(u?`<button class="row" data-a="bk">${ic('star')}${fav?'Favorilerden çıkar':'Favorilere ekle'}</button><button class="row" data-a="cu">${ic('copy')}Bağlantıyı kopyala</button><button class="row" data-a="ex">${ic('ext')}Dış tarayıcıda aç</button>`:'')+`<button class="row" data-a="nw">${ic('plus')}Yeni sekme</button><button class="row" data-a="ch">${ic('trash')}Geçmişi temizle</button>`)};
+
+          /* ayarlar */
+          function rs(){const sel=(k,o)=>`<select data-s="${k}" aria-label="${k}">${o.map(x=>`<option value="${x[0]}"${S[k]==x[0]?' selected':''}>${x[1]}</option>`).join('')}</select>`;
+           $('#v-set').innerHTML=`<div class="card list" style="padding:6px 14px">
+           <div class="row"><div>Varsayılan format<small>Analiz ekranında ilk seçili gelir</small></div>${sel('fmt',[['v','Video'],['a','Müzik']])}</div>
+           <div class="row"><div>Video kalitesi</div>${sel('vq',VQ.map(x=>[x,x]))}</div>
+           <div class="row"><div>Müzik kalitesi</div>${sel('aq',AQ.map(x=>[x,x]))}</div>
+           <div class="row"><div>Aynı anda indirme<small>Fazlası sırada bekler</small></div>${sel('par',[1,2,3].map(x=>[x,x]))}</div>
+           <div class="row"><div>Arama motoru<small>Tarayıcı adres çubuğu için</small></div>${sel('eng',Object.entries(ENG).map(([k,v])=>[k,v[0]]))}</div>
+           <div class="row"><div>Bildirimler<small>İndirme bitince haber ver</small></div><button class="sw${S.nt?' on':''}" data-a="nt" aria-label="Bildirimleri aç veya kapat"></button></div>
+           <div class="row"><div>Tarayıcı girişini indirmede kullan<small>Yaş sınırlı videolar için oturum çerezi</small></div><button class="sw${S.ck?' on':''}" data-a="tk" data-k="ck" aria-label="Tarayıcı girişini kullan"></button></div>
+           <div class="row"><div>Panodaki bağlantıyı öner<small>Uygulamayı açınca link bulursa sorar</small></div><button class="sw${S.cb?' on':''}" data-a="tk" data-k="cb" aria-label="Pano önerisi"></button></div>
+           <div class="row"><div>Kayıt klasörü<small>Download/MFUtube (Android sürümünde)</small></div></div></div>
+           <div class="card list" style="padding:6px 14px;margin-top:12px"><button class="row" data-a="up">İndirme motorunu güncelle</button><button class="row" data-a="ch">Tarama geçmişini temizle</button><button class="row" data-a="cd">Tamamlanan indirmeleri temizle</button></div>
+           <p style="color:var(--mut);font-size:12.5px;text-align:center;margin:16px 0">MFU Tube v1.4 • Yalnızca indirme iznin olan içerikleri indir.</p>`}
+          document.addEventListener('change',e=>{const k=e.target.dataset.s;if(k){S[k]=k==='par'?+e.target.value:e.target.value;sv()}});
+
+          /* ortak eylemler */
+          document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+           const a=b.dataset.a,i=D.find(x=>x.id==b.dataset.id),u=cu();
+           if(a==='tg'&&i){if(i.st==='pause'){i.st=i.nat?'queue':'dl';if(i.nat)startNat(i)}else{if(i.nat)NB.cancel({id:String(i.id),keep:true});i.st='pause'}}
+           else if(a==='rm'&&i){if(i.nat)NB.cancel({id:String(i.id),keep:false});D=D.filter(x=>x!==i)}
+           else if(a==='mn'&&i)return sheet(`<h4>${esc(i.t)}</h4><p>${mbT(i.mb)}</p>`+(i.uri?`<button class="row" data-a="op" data-id="${i.id}">${ic('play')}Aç / oynat</button><button class="row" data-a="sh" data-id="${i.id}">${ic('ext')}Paylaş</button><button class="row" data-a="fd" data-id="${i.id}">${ic('hist')}İndirilenler klasöründe göster</button>`:'')+(i.url?`<button class="row" data-a="cp" data-id="${i.id}">${ic('copy')}Bağlantıyı kopyala</button><button class="row" data-a="re" data-id="${i.id}">${ic('dl')}Yeniden indir</button>`:'')+`<button class="row" data-a="del" data-id="${i.id}" style="color:var(--red2)">${ic('trash')}Listeden sil</button>`+(i.uri?`<button class="row" data-a="dd" data-id="${i.id}" style="color:var(--red2)">${ic('trash')}Cihazdan da sil</button>`:''));
+           else if(a==='cp'&&i){shut();return cp(i.url)}
+           else if(a==='re'&&i){shut();(id=>{fresh.add(id);D.unshift({...i,id,st:'queue',p:0});if(i.nat)startNat(D[0])})(Date.now())}
+           else if(a==='del'&&i){shut();D=D.filter(x=>x!==i)}
+           else if(a==='op'&&i){shut();NB.openFile({uri:i.uri,name:i.t}).catch(()=>toast('Dosya açılamadı. Silinmiş olabilir.',1));return}
+           else if(a==='sh'&&i){shut();NB.shareFile({uri:i.uri,name:i.t}).catch(()=>toast('Paylaşılamadı.',1));return}
+           else if(a==='fd'){shut();if(NB)NB.showFolder();return}
+           else if(a==='dd'&&i){shut();NB.deleteFile({uri:i.uri}).then(()=>toast('Dosya cihazdan silindi.'),()=>toast('Silinemedi.',1));D=D.filter(x=>x!==i)}
+           else if(a==='tk'){const k=b.dataset.k;S[k]=S[k]?0:1;sv();return rs()}
+           else if(a==='cn'){N=[];shut()}
+           else if(a==='nt'){S.nt=S.nt?0:1;sv();return rs()}
+           else if(a==='up'){if(NB){toast('Motor güncelleniyor…');NB.updateEngine().then(r=>toast('Motor: '+r.status),e=>toast('Güncelleme başarısız: '+(e.message||e),1))}else toast('Motor güncelleme yalnızca Android uygulamasında çalışır.');return}
+           else if(a==='ch'){shut();H=[];toast('Geçmiş temizlendi.')}
+           else if(a==='cd')D=D.filter(x=>x.st!=='done');
+           else if(a==='bk'){shut();if(u){const k=B.findIndex(x=>x.u===u);k<0?B.push({u}):B.splice(k,1);toast(k<0?'Favorilere eklendi.':'Favorilerden çıkarıldı.')}}
+           else if(a==='ex'){shut();if(u){if(NB)NB.openExternal({url:u});else window.open(u,'_blank','noopener')}}
+           else if(a==='cu'){shut();if(u)return cp(u)}
+           else if(a==='nw'){shut();T.push(nt());ci=T.length-1}
+           else return;
+           rd();sv();rw()});
+
+          /* gezinme */
+          const O=['home','dl','web','set'];let cur='home';
+          function tab(n){const d=O.indexOf(n)>=O.indexOf(cur)?'fromR':'fromL',nv=$('#v-'+n);
+           if(n!==cur){nv.classList.remove('fromL','fromR');nv.classList.add(d)}
+           cur=n;$('#ind').style.transform=`translateX(${O.indexOf(n)*100}%)`;
+           $$('.v').forEach(v=>v.classList.toggle('on',v.id==='v-'+n));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
+           const s=$('.scr');s.classList.toggle('web',n==='web');s.scrollTop=0;if(n==='web'){rw();setTimeout(nbSync,460)}else nbHide();if(n==='dl')rd();if(n==='set')rs()}
+          function busy(h){const g=$('#go'),o=g.innerHTML;g.classList.add('busy');g.innerHTML='<i class="spin"></i>Analiz ediliyor…';setTimeout(()=>{g.classList.remove('busy');g.innerHTML=o;openDl(h)},750)}
+          function fly(r){const A=$('.app').getBoundingClientRect(),n=$('.nav button[data-tab=dl]'),b=n.getBoundingClientRect();
+           const x1=r.left+r.width/2-A.left-9,y1=r.top+r.height/2-A.top-9,x2=b.left+b.width/2-A.left-9,y2=b.top+b.height/2-A.top-9,d=document.createElement('div');
+           d.className='fly';$('.app').appendChild(d);
+           d.animate([{transform:`translate(${x1}px,${y1}px) scale(1)`,opacity:1},{transform:`translate(${(x1+x2)/2}px,${Math.min(y1,y2)-70}px) scale(1.4)`,opacity:1,offset:.45},{transform:`translate(${x2}px,${y2}px) scale(.4)`,opacity:.3}],{duration:750,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>{d.remove();n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}}
+          function lbar(){const l=$('#lb');l.className='lb';void l.offsetWidth;l.className='lb go'}
+          $('#fr').onload=()=>{if($('#fr').dataset.u)$('#lb').className='lb done'};
+          $$('.nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+          $$('[data-go]').forEach(a=>a.onclick=()=>tab(a.dataset.go));
+          $('#bSet').onclick=()=>tab('set');
+          /* ===== Android köprüsü (v1.3) ===== */
+          let nbT;const nbq=()=>{clearTimeout(nbT);nbT=setTimeout(nbSync,80)};
+          const nbHide=()=>{if(NB)NB.browserHide().catch(()=>{})};
+          function nbSync(){if(!NB)return;const t=T[ci],u=cu();
+           if(cur!=='web'||!u||!spEnd||$('#sheet').classList.contains('on'))return nbHide();
+           const r=$('.pg').getBoundingClientRect();
+           NB.browserOpen({id:t.id,url:u,force:!!t.load,x:r.left,y:r.top,w:r.width,h:r.height}).catch(()=>{});t.load=''}
+          function startNat(i){NB.download({id:String(i.id),url:i.url,mode:i.ty,quality:i.q,title:i.t,par:S.par,ck:S.ck}).catch(()=>{i.st='pause';rd();toast('İndirme başlatılamadı.',1)})}
+          const PL=/[?&]list=|\/playlist\?|\/sets\/|\/album\/|\/@[^/]+\/(videos|playlists)|\/channel\//i;
+          function multi(title,items){let m=S.fmt;const q={v:S.vq,a:S.aq},on=items.map(()=>1);
+           const draw=()=>{$('#qs').innerHTML=(m==='v'?VQ:AQ).map(x=>`<button class="pill${x===q[m]?' on':''}" data-q="${x}">${x}</button>`).join('');$$('#sg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));const n=on.filter(Boolean).length;$('#mgo').lastChild.textContent='İndir ('+n+')';$('#mgo').disabled=!n};
+           sheet(`<h4>${esc(title)}</h4><p>${items.length} öğe bulundu</p><div class="seg" id="sg"><button data-m="v">Video (MP4)</button><button data-m="a">Müzik (MP3)</button></div><div class="qs" id="qs"></div><div class="ml" id="ml">${items.map((x,k)=>`<label class="mi2"><input type="checkbox" data-k="${k}" checked><span>${esc(x.t||x.u)}</span><small>${esc(x.d||'')}</small></label>`).join('')}</div><div class="seg"><button id="mall">Tümünü seç / kaldır</button></div><button class="cta" id="mgo">${ic('dl',24)}İndir</button>`);
+           draw();
+           $('#sg').onclick=e=>{const b=e.target.closest('button');if(b){m=b.dataset.m;draw()}};
+           $('#qs').onclick=e=>{const b=e.target.closest('button');if(b){q[m]=b.dataset.q;draw()}};
+           $('#ml').onchange=e=>{const k=e.target.dataset.k;if(k!=null){on[k]=e.target.checked?1:0;draw()}};
+           $('#mall').onclick=()=>{const all=on.every(Boolean);on.fill(all?0:1);$$('#ml input').forEach(c=>c.checked=!all);draw()};
+           $('#mgo').onclick=()=>{const r=$('#mgo').getBoundingClientRect(),n=on.filter(Boolean).length;shut();items.forEach((x,k)=>{if(on[k])addDl(x.u,det(x.u),m,q[m],{title:x.t,dur:x.d,th:x.th},1)});fly(r);toast(n+' indirme sıraya alındı.')}}
+          function applyEv(e){const i=D.find(x=>String(x.id)===e.id);if(!i)return;
+           if(e.t==='done'){if(i.st!=='done'){i.st='done';i.p=100;if(e.size)i.mb=e.size/1048576;if(e.name)i.t=e.name;if(e.uri)i.uri=e.uri;fx.add(i.id);ntf('"'+i.t+'" indirildi. Konum: Download/MFUtube')}}
+           else if(i.st==='dl'||i.st==='queue'){i.st='pause';ntf('İndirme hatası: '+String(e.message||'bilinmiyor').slice(0,140))}
+           rd();sv()}
+          async function recon(){try{const r=await NB.state();r.events.forEach(applyEv);
+           D.forEach(i=>{if(i.nat&&(i.st==='dl'||i.st==='queue')){const p=r.running[i.id];if(p!=null){i.st='dl';i.p=Math.max(i.p,p)}else i.st='pause'}});rd();sv()}catch(e){}}
+          let lastClip=LS('lc')||'',cbT;
+          async function clip(){if(!NB||!S.cb||!spEnd||$('#sheet').classList.contains('on'))return;
+           try{const t=((await NB.clipboard()).text||'').trim(),m=t.match(/https?:\/\/\S+/);if(!m||m[0]===lastClip)return;
+            lastClip=m[0];SV('lc',lastClip);if(D.some(i=>i.url===m[0]))return;
+            $('#cbt').textContent=(det(m[0])||hn(m[0]))+' bağlantısı panoda';$('#cby').onclick=()=>{$('#cbar').classList.remove('on');openDl(m[0])};
+            $('#cbar').classList.add('on');clearTimeout(cbT);cbT=setTimeout(()=>$('#cbar').classList.remove('on'),12000)}catch(e){}}
+          $('#cbx').onclick=()=>$('#cbar').classList.remove('on');
+
+          const gotShare=u=>{if(!u)return;if(!spEnd)pend=u;else openDl(u)};
+          if(NB){
+           $('.app').classList.add('nat');
+           $('#wn').innerHTML='<span id="wt" style="flex:1"></span><button class="pill" id="wd">Videoyu İndir</button>';
+           $('#wd').onclick=()=>openDl(cu());
+           NB.addListener('nav',e=>{const t=T.find(x=>x.id===e.id);if(!t||(t.h[0]===e.url&&t.cb===e.cb&&t.cf===e.cf))return;
+            t.h=[e.url];t.i=0;t.cb=e.cb;t.cf=e.cf;
+            if(!H[0]||H[0].u!==e.url){H.unshift({u:e.url,ts:Date.now()});H=H.slice(0,50);sv()}
+            if(t===T[ci]){rw();const sd=det(e.url);if(sd&&sd!==t.ds)toast(sd+' videosu algılandı.');t.ds=sd}});
+           NB.addListener('prog',e=>{if(T[ci]&&e.id===T[ci].id)$('#lb').className=e.p<100?'lb go':'lb done'});
+           NB.addListener('dlprog',e=>{const i=D.find(x=>String(x.id)===e.id);if(i&&(i.st==='dl'||i.st==='queue')&&e.progress>=0){i.st='dl';i.p=Math.min(99.5,e.progress);rd()}});
+           NB.addListener('dlstart',e=>{const i=D.find(x=>String(x.id)===e.id);if(i&&i.st==='queue'){i.st='dl';rd()}});
+           NB.addListener('dldone',e=>applyEv({t:'done',...e}));
+           NB.addListener('dlerr',e=>applyEv({t:'err',...e}));
+           addEventListener('mfuback',()=>{if($('#sheet').classList.contains('on'))return shut();
+            if(cur==='web'&&T[ci].i>=0)return $('#wb').click();
+            if(cur!=='home')return tab('home');
+            NB.exit()});
+           addEventListener('mfushare',e=>{gotShare(e.url||(e.detail&&e.detail.url));NB.pendingShare().catch(()=>{})});
+           NB.pendingShare().then(r=>gotShare(r.url)).catch(()=>{});
+           recon();document.addEventListener('visibilitychange',()=>{if(!document.hidden){recon();setTimeout(clip,700)}});
+           addEventListener('resize',nbq);
+          }
+          $('#ind').style.transform='translateX(0)';rd();rs();rw();
+          /* Android paylaş menüsü benzetimi: ?url=... veya ?text=... ile açılırsa analiz ekranı gelir */
+          const q0=new URLSearchParams(location.search),sh=(q0.get('url')||q0.get('text')||'').match(/https?:\/\/\S+/);
+          if(sh)pend=sh[0];
+
+          /* açılış animasyonu */
+          (function(){const sp=$('#splash'),app=$('.app');let done=0;
+           $('#spt').innerHTML=[...'MFU Tube'].map((c,i)=>`<span style="--i:${i}"${i>3?' class="r"':''}>${c===' '?'&nbsp;':c}</span>`).join('');
+           sp.insertAdjacentHTML('beforeend',Array.from({length:14},()=>`<b class="pt" style="left:${Math.random()*100}%;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px;animation-duration:${4+Math.random()*4}s;animation-delay:${Math.random()*3}s"></b>`).join(''));
+           function end(){if(done)return;done=1;spEnd=true;setTimeout(()=>{if(NB)clip()},1500);sp.classList.add('out');app.classList.add('go','first');setTimeout(()=>{sp.remove();app.classList.remove('first')},1900);if(pend)setTimeout(()=>openDl(pend),800)}
+           sp.addEventListener('pointerdown',end);
+           if(matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(end,500);return}
+           const t0=performance.now(),L=2600;
+           (function f(t){if(done)return;const p=Math.min(1,(t-t0)/L),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;$('#spf').style.width=e*100+'%';$('#spp').textContent=Math.round(e*100)+'%';
+            if(p<1)requestAnimationFrame(f);else{sp.classList.add('fin');$('#spp').textContent='Hazır ✓';setTimeout(end,550)}})(t0);
+          })();
+          </script>
+          </body>
+          </html>
+          MFU_HTML_EOF
+          echo "HTML=MFUtube_v1_4.html" >> "$GITHUB_ENV"
+          wc -c MFUtube_v1_4.html
+
+      - name: Capacitor Android projesi oluştur
+        run: |
+          mkdir app && cd app
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir www
+          cp "../$HTML" www/index.html
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.mfu.tube",
+            "appName": "MFU Tube",
+            "webDir": "www",
+            "server": { "androidScheme": "https" },
+            "backgroundColor": "#09090b"
+          }
+          EOF
+          npx cap add android
+          rm -f android/app/src/main/java/com/mfu/tube/MainActivity.java
+
+      - name: Gradle ayarlarını düzenle
+        working-directory: app/android
+        run: |
+          sed -i 's/minSdkVersion = .*/minSdkVersion = 29/' variables.gradle
+          sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" build.gradle
+          sed -i "s/apply plugin: 'com.android.application'/&\napply plugin: 'kotlin-android'/" app/build.gradle
+          sed -i 's/^android {/android {\n    kotlinOptions { jvmTarget = "17" }\n    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }\n    packagingOptions { jniLibs { useLegacyPackaging = true } }/' app/build.gradle
+          sed -i "s/defaultConfig {/defaultConfig {\n        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }/" app/build.gradle
+          sed -i '/^dependencies {/a\    implementation "io.github.junkfood02.youtubedl-android:library:0.17.2"\n    implementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2"' app/build.gradle
+          echo "org.gradle.jvmargs=-Xmx3g" >> gradle.properties
+
+      - name: Manifest düzenle (paylaş menüsü, yerel kütüphaneler)
+        working-directory: app/android
+        run: |
+          python3 - <<'PY'
+          p = 'app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          perms = ''.join('<uses-permission android:name="android.permission.%s"/>' % x for x in ['FOREGROUND_SERVICE','FOREGROUND_SERVICE_DATA_SYNC','POST_NOTIFICATIONS','WAKE_LOCK'])
+          s = s.replace('<application', perms + '<application android:extractNativeLibs="true"', 1)
+          s = s.replace('</application>', '<service android:name=".MFUService" android:exported="false" android:foregroundServiceType="dataSync"/></application>', 1)
+          f = '<intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>'
+          s = s.replace('</activity>', f + '</activity>', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - name: Uygulama simgesi ve açılış arka planı
+        working-directory: app/android/app/src/main/res
+        run: |
+          mkdir -p drawable-nodpi drawable values mipmap-anydpi-v26
+          base64 -d > drawable-nodpi/mfu_fg.jpg <<'MFU_ICON_EOF'
+          /9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkI
+          CQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQ
+          EBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAGwAbADASIA
+          AhEBAxEB/8QAHgABAAAHAQEBAAAAAAAAAAAAAAIDBAUGBwgJAQr/xABhEAABAwMCAwQFBgkHBgcN
+          CQABAAIDBAURBgcSITEIE0FRFCJhcYEJFTJCobEjUmJygpGSotEWM0NTc7LBFzVjg5OzJDRUwtLU
+          4RgZJTZEVnWEhZSjw9NGdHaGlZak4vH/xAAdAQEAAQUBAQEAAAAAAAAAAAAABQECAwQGBwgJ/8QA
+          SBEAAgEDAgMDCAUKAwcFAQAAAAECAwQRBSEGEjFBUWEHEyJxgZGhsRQywdHwFSNCUmKSstLh8TNy
+          oiQ0Q1OCk8IWNTZEY7P/2gAMAwEAAhEDEQA/APKpERAEREAREQBERAEREAREQBERAEREAREQBERA
+          EREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBER
+          AEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBE
+          RAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQB
+          ERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQ
+          BERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREARE
+          QBERAEQNLjgDJPILZ+jezbu7rSGOsptMvtlDIOJtXdX+ixuHm1rvXcPzWlY6lWFFc1RpLxNuysLr
+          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
+          rWg5flBc+osMtKUv+I/gSVHylTo9LKn75/zHRkV328b11rb/ANsKtiv227ME63t37YXMyLBLQ4S6
+          1JfD7iUo+V+4o/VsaXvn/MdTxaq2zjxnWdvP+tH8FVs19tXS+s/VlC7HlI5391q5NRYXw3Rl1qS+
+          H3EhHy56lSX5uyor99/+R1XPvvtZa8mmrZKp7fCChe4n3GTAWP3rtW0jWd3YdM1NQR9F9fUBjB/q
+          2Z+8LnRFlpcOWNN5knL1v7sETqPlr4pvk40ZU6K/Ygs++bkbA1RvruRqlj6eW+Ot9K8YNPb29w0j
+          yLgeM/FywBznPJc5xJJySfEr4imKNvSt48tKKivA811LVr/WKvn7+tKpLvk2/dnovBBERZiOCIiA
+          IiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIi
+          AIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCI
+          iAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgC
+          IiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIg
+          CIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiI
+          gCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgP/2Q==
+          MFU_ICON_EOF
+          cat > values/mfu_colors.xml <<'EOF'
+          <resources><color name="mfu_bg">#000000</color></resources>
+          EOF
+          for n in ic_launcher ic_launcher_round; do
+          cat > mipmap-anydpi-v26/$n.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/mfu_bg"/>
+            <foreground android:drawable="@drawable/mfu_fg"/>
+          </adaptive-icon>
+          EOF
+          done
+          find . -name 'splash.png' -delete
+          cat > drawable/splash.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item android:drawable="@color/mfu_bg"/>
+            <item android:gravity="center" android:width="300dp" android:height="300dp">
+              <bitmap android:src="@drawable/mfu_fg" android:gravity="fill"/>
+            </item>
+          </layer-list>
+          EOF
+          python3 - <<'PY'
+          import re, os
+          p = 'values/styles.xml'
+          if os.path.exists(p):
+              s = open(p, encoding='utf-8').read()
+              if 'Theme.SplashScreen' in s and 'windowSplashScreenBackground' not in s:
+                  s = re.sub(r'(<style name="AppTheme.NoActionBarLaunch"[^>]*>)', r'\1\n        <item name="windowSplashScreenBackground">#000000</item>', s, count=1)
+                  open(p, 'w', encoding='utf-8').write(s)
+          PY
+
+      - name: MainActivity.kt yaz
+        working-directory: app/android/app/src/main/java/com/mfu/tube
+        run: |
+          cat > MainActivity.kt <<'EOF'
+          package com.mfu.tube
+
+          import android.Manifest
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.os.Build
+          import android.os.Bundle
+          import androidx.activity.OnBackPressedCallback
+          import com.getcapacitor.BridgeActivity
+
+          class MainActivity : BridgeActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  registerPlugin(MFUPlugin::class.java)
+                  super.onCreate(savedInstanceState)
+                  if (Build.VERSION.SDK_INT >= 33 &&
+                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 11)
+                  }
+                  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                      override fun handleOnBackPressed() {
+                          if (MFUPlugin.inst?.hideCustom() == true) return
+                          bridge.triggerWindowJSEvent("mfuback", "{}")
+                      }
+                  })
+                  handleShare(intent)
+              }
+
+              override fun onNewIntent(intent: Intent) {
+                  super.onNewIntent(intent)
+                  handleShare(intent)
+              }
+
+              private fun handleShare(i: Intent?) {
+                  if (i?.action != Intent.ACTION_SEND) return
+                  val t = i.getStringExtra(Intent.EXTRA_TEXT) ?: return
+                  val u = Regex("https?://\\S+").find(t)?.value ?: return
+                  MFUPlugin.pending = u
+                  val safe = u.replace("\\", "\\\\").replace("\"", "\\\"")
+                  bridge?.triggerWindowJSEvent("mfushare", "{\"url\":\"" + safe + "\"}")
+              }
+          }
+          EOF
+
+      - name: Bildirim ve arka plan servisi yaz
+        working-directory: app/android/app/src/main/java/com/mfu/tube
+        run: |
+          cat > MFUService.kt <<'EOF'
+          package com.mfu.tube
+
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.os.IBinder
+          import android.os.PowerManager
+          import androidx.core.app.NotificationCompat
+
+          object Notif {
+              const val ID = 4242
+              const val CH = "mfu_dl"
+              const val CH2 = "mfu_done"
+
+              fun channels(c: Context) {
+                  val nm = c.getSystemService(NotificationManager::class.java)
+                  nm.createNotificationChannel(NotificationChannel(CH, "İndirmeler", NotificationManager.IMPORTANCE_LOW))
+                  nm.createNotificationChannel(NotificationChannel(CH2, "Tamamlanan indirmeler", NotificationManager.IMPORTANCE_DEFAULT))
+              }
+
+              fun openApp(c: Context): PendingIntent =
+                  PendingIntent.getActivity(
+                      c, 0,
+                      Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK),
+                      PendingIntent.FLAG_IMMUTABLE
+                  )
+
+              fun progress(c: Context, n: Int, p: Int, text: String): Notification =
+                  NotificationCompat.Builder(c, CH)
+                      .setSmallIcon(android.R.drawable.stat_sys_download)
+                      .setContentTitle(if (n > 1) "$n indirme sürüyor" else "MFU Tube indiriyor")
+                      .setContentText(text)
+                      .setProgress(100, p, p <= 0)
+                      .setOngoing(true)
+                      .setOnlyAlertOnce(true)
+                      .setContentIntent(openApp(c))
+                      .build()
+          }
+
+          class MFUService : Service() {
+              private var wl: PowerManager.WakeLock? = null
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  Notif.channels(this)
+                  val n = Notif.progress(this, 1, 0, "Başlıyor…")
+                  startForeground(Notif.ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+                  if (wl == null) {
+                      val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                      wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MFU:dl")
+                      wl?.setReferenceCounted(false)
+                      wl?.acquire(6 * 60 * 60 * 1000L)
+                  }
+                  return START_NOT_STICKY
+              }
+
+              override fun onDestroy() {
+                  try { if (wl?.isHeld == true) wl?.release() } catch (e: Exception) { }
+                  super.onDestroy()
+              }
+          }
+          EOF
+
+      - name: MFUPlugin.kt yaz (indirme motoru, tarayıcı, dosya işlemleri)
+        working-directory: app/android/app/src/main/java/com/mfu/tube
+        run: |
+          cat > MFUPlugin.kt <<'EOF'
+          package com.mfu.tube
+
+          import android.annotation.SuppressLint
+          import android.app.DownloadManager
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.ClipboardManager
+          import android.content.ContentValues
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ActivityInfo
+          import android.graphics.Bitmap
+          import android.net.Uri
+          import android.os.Environment
+          import android.provider.MediaStore
+          import android.view.View
+          import android.view.ViewGroup
+          import android.webkit.CookieManager
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.FrameLayout
+          import androidx.core.app.NotificationCompat
+          import androidx.core.content.ContextCompat
+          import com.getcapacitor.JSArray
+          import com.getcapacitor.JSObject
+          import com.getcapacitor.Plugin
+          import com.getcapacitor.PluginCall
+          import com.getcapacitor.PluginMethod
+          import com.getcapacitor.annotation.CapacitorPlugin
+          import com.yausername.ffmpeg.FFmpeg
+          import com.yausername.youtubedl_android.YoutubeDL
+          import com.yausername.youtubedl_android.YoutubeDLRequest
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.File
+          import java.util.concurrent.ConcurrentHashMap
+          import java.util.concurrent.Executors
+
+          @CapacitorPlugin(name = "MFU")
+          class MFUPlugin : Plugin() {
+              companion object {
+                  var pending: String? = null
+                  var inst: MFUPlugin? = null
+              }
+
+              private val pool = Executors.newCachedThreadPool()
+              private val views = ConcurrentHashMap<String, WebView>()
+              private val gen = ConcurrentHashMap<String, Int>()
+              private val active = ConcurrentHashMap<String, Float>()
+              private val titles = ConcurrentHashMap<String, String>()
+              private val lastN = ConcurrentHashMap<String, Int>()
+              private val lock = Any()
+              private var running = 0
+              private var par = 2
+              private val waiting = java.util.ArrayDeque<() -> Unit>()
+              @Volatile private var ready = false
+              @Volatile private var initErr: String? = null
+              private var custom: View? = null
+              private var customCb: WebChromeClient.CustomViewCallback? = null
+              private val sp by lazy { context.getSharedPreferences("mfu_ev", Context.MODE_PRIVATE) }
+
+              override fun load() {
+                  inst = this
+                  Notif.channels(context)
+                  pool.execute {
+                      try {
+                          YoutubeDL.getInstance().init(context)
+                          FFmpeg.getInstance().init(context)
+                          ready = true
+                      } catch (e: Exception) {
+                          initErr = e.message
+                      }
+                  }
+              }
+
+              private fun waitReady() {
+                  var n = 0
+                  while (!ready && n < 300) { Thread.sleep(100); n++ }
+                  if (!ready) throw Exception(initErr ?: "İndirme motoru hazır değil")
+              }
+
+              private fun ui(f: () -> Unit) { activity.runOnUiThread { f() } }
+
+              private fun emit(ev: String, vararg kv: Pair<String, Any?>) {
+                  val o = JSObject()
+                  for ((k, v) in kv) o.put(k, v)
+                  notifyListeners(ev, o)
+              }
+
+              @Synchronized private fun logEv(e: JSONObject) {
+                  val a = JSONArray(sp.getString("ev", "[]"))
+                  a.put(e)
+                  sp.edit().putString("ev", a.toString()).apply()
+              }
+
+              @Synchronized private fun drain(): JSArray {
+                  val a = JSArray(sp.getString("ev", "[]"))
+                  sp.edit().putString("ev", "[]").apply()
+                  return a
+              }
+
+              /* ---------- Tarayıcı (gerçek WebView) ---------- */
+
+              @SuppressLint("SetJavaScriptEnabled")
+              private fun mk(id: String): WebView {
+                  val w = WebView(activity)
+                  val s = w.settings
+                  s.javaScriptEnabled = true
+                  s.domStorageEnabled = true
+                  s.mediaPlaybackRequiresUserGesture = false
+                  s.useWideViewPort = true
+                  s.loadWithOverviewMode = true
+                  s.userAgentString = s.userAgentString.replace("; wv", "")
+                  CookieManager.getInstance().setAcceptCookie(true)
+                  CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
+                  w.setBackgroundColor(0xFF0C0C0E.toInt())
+                  w.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                          val sc = r.url.scheme ?: ""
+                          return !(sc == "http" || sc == "https")
+                      }
+                      override fun doUpdateVisitedHistory(v: WebView, url: String, isReload: Boolean) { nav(id, v, url) }
+                      override fun onPageStarted(v: WebView, url: String, f: Bitmap?) { nav(id, v, url) }
+                  }
+                  w.webChromeClient = object : WebChromeClient() {
+                      override fun onProgressChanged(v: WebView, p: Int) { emit("prog", "id" to id, "p" to p) }
+                      override fun onShowCustomView(view: View, cb: WebChromeClient.CustomViewCallback) { showCustom(view, cb) }
+                      override fun onHideCustomView() { hideCustom() }
+                  }
+                  return w
+              }
+
+              @Suppress("DEPRECATION")
+              private fun showCustom(v: View, cb: WebChromeClient.CustomViewCallback) {
+                  if (custom != null) { cb.onCustomViewHidden(); return }
+                  custom = v
+                  customCb = cb
+                  v.setBackgroundColor(0xFF000000.toInt())
+                  activity.addContentView(v, FrameLayout.LayoutParams(-1, -1))
+                  activity.window.decorView.systemUiVisibility =
+                      View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                  activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+              }
+
+              @Suppress("DEPRECATION")
+              fun hideCustom(): Boolean {
+                  val v = custom ?: return false
+                  (v.parent as? ViewGroup)?.removeView(v)
+                  custom = null
+                  activity.window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+                  activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                  customCb?.onCustomViewHidden()
+                  customCb = null
+                  return true
+              }
+
+              private fun nav(id: String, v: WebView, url: String) {
+                  if (url.startsWith("about:")) return
+                  emit("nav", "id" to id, "url" to url, "cb" to v.canGoBack(), "cf" to v.canGoForward())
+              }
+
+              @PluginMethod
+              fun browserOpen(call: PluginCall) {
+                  val id = call.getString("id") ?: return call.reject("id")
+                  val url = call.getString("url") ?: ""
+                  val force = call.getBoolean("force", false) ?: false
+                  val d = activity.resources.displayMetrics.density
+                  val x = ((call.getDouble("x") ?: 0.0) * d).toInt()
+                  val y = ((call.getDouble("y") ?: 0.0) * d).toInt()
+                  val w = ((call.getDouble("w") ?: 0.0) * d).toInt()
+                  val h = ((call.getDouble("h") ?: 0.0) * d).toInt()
+                  ui {
+                      var wv = views[id]
+                      val isNew = wv == null
+                      if (wv == null) {
+                          wv = mk(id)
+                          views[id] = wv
+                          activity.addContentView(wv, FrameLayout.LayoutParams(w, h))
+                      }
+                      val lp = FrameLayout.LayoutParams(w, h)
+                      lp.leftMargin = x
+                      lp.topMargin = y
+                      wv.layoutParams = lp
+                      for ((k, v) in views) v.visibility = if (k == id) View.VISIBLE else View.GONE
+                      if (url.isNotEmpty() && (isNew || force)) wv.loadUrl(url)
+                      call.resolve()
+                  }
+              }
+
+              @PluginMethod
+              fun browserHide(call: PluginCall) {
+                  ui { for (v in views.values) v.visibility = View.GONE; call.resolve() }
+              }
+
+              @PluginMethod
+              fun browserBack(call: PluginCall) {
+                  val id = call.getString("id") ?: ""
+                  ui { views[id]?.goBack(); call.resolve() }
+              }
+
+              @PluginMethod
+              fun browserFwd(call: PluginCall) {
+                  val id = call.getString("id") ?: ""
+                  ui { views[id]?.goForward(); call.resolve() }
+              }
+
+              @PluginMethod
+              fun browserReload(call: PluginCall) {
+                  val id = call.getString("id") ?: ""
+                  ui { views[id]?.reload(); call.resolve() }
+              }
+
+              @PluginMethod
+              fun browserClose(call: PluginCall) {
+                  val id = call.getString("id") ?: ""
+                  ui {
+                      views.remove(id)?.let {
+                          (it.parent as? ViewGroup)?.removeView(it)
+                          it.destroy()
+                      }
+                      call.resolve()
+                  }
+              }
+
+              /* ---------- Bilgi, oynatma listesi ---------- */
+
+              @PluginMethod
+              fun info(call: PluginCall) {
+                  val url = call.getString("url") ?: return call.reject("url")
+                  pool.execute {
+                      try {
+                          waitReady()
+                          val i = YoutubeDL.getInstance().getInfo(url)
+                          val o = JSObject()
+                          o.put("title", i.title ?: "")
+                          o.put("duration", (i.duration ?: 0).toInt())
+                          o.put("thumbnail", i.thumbnail ?: "")
+                          call.resolve(o)
+                      } catch (e: Exception) {
+                          call.reject(e.message ?: "Bilgi alınamadı")
+                      }
+                  }
+              }
+
+              @PluginMethod
+              fun playlist(call: PluginCall) {
+                  val url = call.getString("url") ?: return call.reject("url")
+                  pool.execute {
+                      try {
+                          waitReady()
+                          val r = YoutubeDLRequest(url)
+                          r.addOption("--flat-playlist")
+                          r.addOption("--dump-single-json")
+                          r.addOption("--playlist-end", "100")
+                          r.addOption("--no-warnings")
+                          val out = YoutubeDL.getInstance().execute(r).out
+                          val j = JSONObject(out)
+                          val arr = j.optJSONArray("entries")
+                          val res = JSArray()
+                          if (arr != null) {
+                              for (k in 0 until arr.length()) {
+                                  val e = arr.optJSONObject(k) ?: continue
+                                  var u = e.optString("url", "")
+                                  if (!u.startsWith("http")) u = e.optString("webpage_url", "")
+                                  if (!u.startsWith("http")) u = "https://www.youtube.com/watch?v=" + e.optString("id", "")
+                                  val o = JSObject()
+                                  o.put("u", u)
+                                  o.put("t", e.optString("title", ""))
+                                  o.put("d", e.optInt("duration", 0))
+                                  val th = e.optJSONArray("thumbnails")
+                                  if (th != null && th.length() > 0) {
+                                      o.put("th", th.optJSONObject(th.length() - 1)?.optString("url", "") ?: "")
+                                  }
+                                  res.put(o)
+                              }
+                          }
+                          val o = JSObject()
+                          o.put("title", j.optString("title", ""))
+                          o.put("entries", res)
+                          call.resolve(o)
+                      } catch (e: Exception) {
+                          call.reject(e.message ?: "Liste okunamadı")
+                      }
+                  }
+              }
+
+              /* ---------- İndirme (arka planda, kuyruklu) ---------- */
+
+              private fun mime(n: String): String = when (n.substringAfterLast('.', "").lowercase()) {
+                  "mp3" -> "audio/mpeg"
+                  "m4a" -> "audio/mp4"
+                  "mp4" -> "video/mp4"
+                  "webm" -> "video/webm"
+                  "mkv" -> "video/x-matroska"
+                  else -> "application/octet-stream"
+              }
+
+              private fun save(f: File, name: String): String {
+                  val v = ContentValues().apply {
+                      put(MediaStore.Downloads.DISPLAY_NAME, name)
+                      put(MediaStore.Downloads.MIME_TYPE, mime(name))
+                      put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MFUtube")
+                  }
+                  val res = context.contentResolver
+                  val uri = res.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw Exception("Dosya kaydedilemedi")
+                  res.openOutputStream(uri)!!.use { out -> f.inputStream().use { it.copyTo(out) } }
+                  return uri.toString()
+              }
+
+              private fun submit(task: () -> Unit) {
+                  synchronized(lock) {
+                      if (running < par) {
+                          running++
+                          pool.execute { runTask(task) }
+                      } else {
+                          waiting.add(task)
+                      }
+                  }
+              }
+
+              private fun runTask(task: () -> Unit) {
+                  try {
+                      task()
+                  } finally {
+                      synchronized(lock) {
+                          val nx = waiting.pollFirst()
+                          if (nx != null) pool.execute { runTask(nx) } else running--
+                      }
+                  }
+              }
+
+              private fun refreshNotif() {
+                  val n = active.size
+                  if (n == 0) {
+                      context.stopService(Intent(context, MFUService::class.java))
+                      return
+                  }
+                  val vals = active.values.filter { it >= 0f }
+                  val avg = if (vals.isEmpty()) 0 else (vals.sum() / vals.size).toInt()
+                  val first = active.keys.firstOrNull()
+                  val text = (if (first != null) titles[first] else null) ?: ""
+                  context.getSystemService(NotificationManager::class.java)
+                      .notify(Notif.ID, Notif.progress(context, n, avg, text))
+              }
+
+              private fun doneNotif(id: String, name: String, uri: String) {
+                  val pi = PendingIntent.getActivity(
+                      context, id.hashCode(),
+                      Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime(name))
+                          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+                      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                  )
+                  val n = NotificationCompat.Builder(context, Notif.CH2)
+                      .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                      .setContentTitle("İndirme tamamlandı")
+                      .setContentText(name)
+                      .setContentIntent(pi)
+                      .setAutoCancel(true)
+                      .build()
+                  context.getSystemService(NotificationManager::class.java).notify(id.hashCode(), n)
+              }
+
+              private fun errNotif(id: String, title: String, msg: String) {
+                  val n = NotificationCompat.Builder(context, Notif.CH2)
+                      .setSmallIcon(android.R.drawable.stat_notify_error)
+                      .setContentTitle("İndirme başarısız")
+                      .setContentText(title + ": " + msg.take(80))
+                      .setContentIntent(Notif.openApp(context))
+                      .setAutoCancel(true)
+                      .build()
+                  context.getSystemService(NotificationManager::class.java).notify(id.hashCode(), n)
+              }
+
+              @PluginMethod
+              fun download(call: PluginCall) {
+                  val id = call.getString("id") ?: return call.reject("id")
+                  val url = call.getString("url") ?: return call.reject("url")
+                  val audio = call.getString("mode") == "a"
+                  val q = (call.getString("quality") ?: "").filter { it.isDigit() }
+                  val ck = call.getBoolean("ck", true) ?: true
+                  val title = call.getString("title") ?: id
+                  synchronized(lock) { par = (call.getInt("par") ?: 2).coerceIn(1, 3) }
+                  val g = (gen[id] ?: 0) + 1
+                  gen[id] = g
+                  titles[id] = title
+                  if (active.isEmpty()) {
+                      ContextCompat.startForegroundService(context, Intent(context, MFUService::class.java))
+                  }
+                  active[id] = 0f
+                  refreshNotif()
+                  call.resolve()
+                  submit { work(id, g, url, audio, q, ck) }
+              }
+
+              private fun work(id: String, g: Int, url: String, audio: Boolean, q: String, ck: Boolean) {
+                  if (gen[id] != g) return
+                  emit("dlstart", "id" to id)
+                  val dir = File(context.cacheDir, "dl/$id")
+                  val ckf = File(context.cacheDir, "ck_$id.txt")
+                  try {
+                      dir.mkdirs()
+                      waitReady()
+                      val r = YoutubeDLRequest(url)
+                      r.addOption("--no-playlist")
+                      r.addOption("--no-mtime")
+                      r.addOption("-o", dir.absolutePath + "/%(title).80s [%(id)s].%(ext)s")
+                      if (audio) {
+                          r.addOption("-f", "ba/b")
+                          r.addOption("-x")
+                          r.addOption("--audio-format", "mp3")
+                          r.addOption("--audio-quality", (if (q.isEmpty()) "320" else q) + "K")
+                      } else {
+                          val h = if (q.isEmpty()) "1080" else q
+                          r.addOption("-f", "bv*[height<=$h]+ba/b[height<=$h]/b")
+                          r.addOption("--merge-output-format", "mp4")
+                      }
+                      if (ck) {
+                          val c = CookieManager.getInstance().getCookie(url)
+                          if (!c.isNullOrEmpty()) {
+                              val host = Uri.parse(url).host ?: ""
+                              val dom = "." + host.removePrefix("www.").removePrefix("m.")
+                              val lines = c.split(";").mapNotNull {
+                                  val kv = it.trim().split("=", limit = 2)
+                                  if (kv.size == 2) "$dom\tTRUE\t/\tFALSE\t2147483647\t${kv[0]}\t${kv[1]}" else null
+                              }
+                              ckf.writeText("# Netscape HTTP Cookie File\n" + lines.joinToString("\n") + "\n")
+                              r.addOption("--cookies", ckf.absolutePath)
+                          }
+                      }
+                      YoutubeDL.getInstance().execute(r, id) { p, eta, _ ->
+                          if (gen[id] == g) {
+                              active[id] = p
+                              val n = p.toInt()
+                              if (lastN[id] != n) {
+                                  lastN[id] = n
+                                  refreshNotif()
+                              }
+                              emit("dlprog", "id" to id, "progress" to p.toDouble(), "eta" to eta)
+                          }
+                      }
+                      if (gen[id] == g) {
+                          val f = dir.listFiles()
+                              ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }
+                              ?.maxByOrNull { it.length() }
+                              ?: throw Exception("Dosya oluşmadı")
+                          val name = f.name
+                          val size = f.length()
+                          val uri = save(f, name)
+                          dir.deleteRecursively()
+                          active.remove(id)
+                          titles.remove(id)
+                          lastN.remove(id)
+                          val o = JSObject()
+                          o.put("t", "done")
+                          o.put("id", id)
+                          o.put("name", name)
+                          o.put("size", size)
+                          o.put("uri", uri)
+                          logEv(o)
+                          notifyListeners("dldone", o)
+                          doneNotif(id, name, uri)
+                          refreshNotif()
+                      }
+                  } catch (e: Exception) {
+                      if (gen[id] == g) {
+                          val ti = titles[id] ?: id
+                          active.remove(id)
+                          titles.remove(id)
+                          lastN.remove(id)
+                          val msg = e.message ?: "Bilinmeyen hata"
+                          val o = JSObject()
+                          o.put("t", "err")
+                          o.put("id", id)
+                          o.put("message", msg)
+                          logEv(o)
+                          notifyListeners("dlerr", o)
+                          errNotif(id, ti, msg)
+                          refreshNotif()
+                      }
+                  } finally {
+                      ckf.delete()
+                  }
+              }
+
+              @PluginMethod
+              fun cancel(call: PluginCall) {
+                  val id = call.getString("id") ?: return call.reject("id")
+                  val keep = call.getBoolean("keep", true) ?: true
+                  gen[id] = (gen[id] ?: 0) + 1
+                  active.remove(id)
+                  titles.remove(id)
+                  try { YoutubeDL.getInstance().destroyProcessById(id) } catch (e: Exception) { }
+                  if (!keep) pool.execute { File(context.cacheDir, "dl/$id").deleteRecursively() }
+                  refreshNotif()
+                  call.resolve()
+              }
+
+              @PluginMethod
+              fun state(call: PluginCall) {
+                  val run = JSObject()
+                  for ((k, v) in active) run.put(k, v.toDouble())
+                  val o = JSObject()
+                  o.put("running", run)
+                  o.put("events", drain())
+                  call.resolve(o)
+              }
+
+              @PluginMethod
+              fun updateEngine(call: PluginCall) {
+                  pool.execute {
+                      try {
+                          waitReady()
+                          val s = YoutubeDL.getInstance().updateYoutubeDL(context)
+                          val o = JSObject()
+                          o.put("status", s?.toString() ?: "tamamlandı")
+                          call.resolve(o)
+                      } catch (e: Exception) {
+                          call.reject(e.message ?: "Güncelleme hatası")
+                      }
+                  }
+              }
+
+              /* ---------- Dosya işlemleri ---------- */
+
+              @PluginMethod
+              fun openFile(call: PluginCall) {
+                  val u = Uri.parse(call.getString("uri") ?: return call.reject("uri"))
+                  val n = call.getString("name") ?: ""
+                  ui {
+                      try {
+                          val i = Intent(Intent.ACTION_VIEW).setDataAndType(u, mime(n))
+                              .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                          activity.startActivity(i)
+                          call.resolve()
+                      } catch (e: Exception) {
+                          call.reject("open")
+                      }
+                  }
+              }
+
+              @PluginMethod
+              fun shareFile(call: PluginCall) {
+                  val u = Uri.parse(call.getString("uri") ?: return call.reject("uri"))
+                  val n = call.getString("name") ?: ""
+                  ui {
+                      try {
+                          val i = Intent(Intent.ACTION_SEND).setType(mime(n))
+                              .putExtra(Intent.EXTRA_STREAM, u)
+                              .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                          activity.startActivity(Intent.createChooser(i, "Paylaş"))
+                          call.resolve()
+                      } catch (e: Exception) {
+                          call.reject("share")
+                      }
+                  }
+              }
+
+              @PluginMethod
+              fun showFolder(call: PluginCall) {
+                  ui {
+                      try {
+                          activity.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                      } catch (e: Exception) { }
+                      call.resolve()
+                  }
+              }
+
+              @PluginMethod
+              fun deleteFile(call: PluginCall) {
+                  val u = Uri.parse(call.getString("uri") ?: return call.reject("uri"))
+                  pool.execute {
+                      try {
+                          context.contentResolver.delete(u, null, null)
+                          call.resolve()
+                      } catch (e: Exception) {
+                          call.reject("delete")
+                      }
+                  }
+              }
+
+              /* ---------- Yardımcılar ---------- */
+
+              @PluginMethod
+              fun clipboard(call: PluginCall) {
+                  ui {
+                      val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                      val t = cm.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
+                      val o = JSObject()
+                      o.put("text", t)
+                      call.resolve(o)
+                  }
+              }
+
+              @PluginMethod
+              fun openExternal(call: PluginCall) {
+                  val url = call.getString("url") ?: return call.reject("url")
+                  ui {
+                      activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                      call.resolve()
+                  }
+              }
+
+              @PluginMethod
+              fun pendingShare(call: PluginCall) {
+                  val o = JSObject()
+                  o.put("url", pending ?: "")
+                  pending = null
+                  call.resolve(o)
+              }
+
+              @PluginMethod
+              fun exit(call: PluginCall) {
+                  ui { activity.moveTaskToBack(true); call.resolve() }
+              }
+          }
+          EOF
+
+      - name: Capacitor eşitle
+        working-directory: app
+        run: npx cap sync android
+
+      - name: APK derle
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MFUtube.apk"
+
+      - name: APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: MFUtube-apk
+          path: MFUtube.apk
+
+      - name: Release olarak yayınla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: MFUtube APK #${{ github.run_number }}
+          files: MFUtube.apk
